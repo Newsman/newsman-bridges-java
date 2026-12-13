@@ -1,0 +1,5 @@
+app.newsman.bridge.springboot.NewsmanAutoConfiguration
+app.newsman.bridge.springboot.NewsmanServicesAutoConfiguration
+app.newsman.bridge.springboot.NewsmanMailAutoConfiguration
+app.newsman.bridge.springboot.NewsmanWebhookAutoConfiguration
+app.newsman.bridge.springboot.NewsmanHealthAutoConfiguration

@@ -1,0 +1,14 @@
+name: "NewsMAN"
+description: "Use NewsMAN from a Quarkus application: the API client, transactional email, webhook events, the remarketing tracking script and a health check."
+metadata:
+  keywords:
+    - "newsman"
+    - "email"
+    - "newsletter"
+    - "mailer"
+    - "marketing"
+    - "sms"
+  guide: "https://github.com/Newsman/newsman-bridges-java/tree/master/newsman-bridge-quarkus"
+  categories:
+    - "integration"
+  status: "stable"

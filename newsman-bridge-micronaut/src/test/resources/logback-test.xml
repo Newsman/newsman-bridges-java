@@ -1,0 +1,12 @@
+<configuration>
+  <appender name="STDOUT" class="ch.qos.logback.core.ConsoleAppender">
+    <encoder>
+      <pattern>%-5level %logger{20} - %msg%n</pattern>
+    </encoder>
+  </appender>
+  <!-- The webhook tests make a listener fail on purpose: its error is not printed. -->
+  <logger name="app.newsman.bridge.micronaut" level="OFF"/>
+  <root level="WARN">
+    <appender-ref ref="STDOUT"/>
+  </root>
+</configuration>

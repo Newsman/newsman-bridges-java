@@ -1,0 +1,10 @@
+{
+  "properties": [
+    {
+      "name": "management.health.newsman.enabled",
+      "type": "java.lang.Boolean",
+      "description": "Whether to enable the NewsMAN health check.",
+      "defaultValue": true
+    }
+  ]
+}

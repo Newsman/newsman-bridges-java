@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <parent>
+    <groupId>app.newsman</groupId>
+    <artifactId>newsman-bridges-parent</artifactId>
+    <version>1.0.0</version>
+    <relativePath>../pom.xml</relativePath>
+  </parent>
+
+  <artifactId>newsman-bridge-jakarta-mail</artifactId>
+  <packaging>jar</packaging>
+
+  <name>NewsMAN bridge for Jakarta Mail</name>
+  <description>A Jakarta Mail transport (protocol "newsman") that sends through the NewsMAN transactional API: code that already sends with Jakarta Mail goes through NewsMAN by changing settings.</description>
+
+  <properties>
+    <maven.compiler.release>11</maven.compiler.release>
+    <jakarta-mail.version>2.1.5</jakarta-mail.version>
+    <angus-mail.version>2.0.5</angus-mail.version>
+    <spring.version>6.2.19</spring.version>
+    <!-- The test with Spring's JavaMailSenderImpl needs Java 17: see the profile below. -->
+    <spring.test.exclude>**/SpringJavaMailSenderTest.java</spring.test.exclude>
+  </properties>
+
+  <dependencies>
+    <dependency>
+      <groupId>app.newsman</groupId>
+      <artifactId>newsman-sdk</artifactId>
+    </dependency>
+    <!-- The application brings its own Jakarta Mail. -->
+    <dependency>
+      <groupId>jakarta.mail</groupId>
+      <artifactId>jakarta.mail-api</artifactId>
+      <version>${jakarta-mail.version}</version>
+      <scope>provided</scope>
+    </dependency>
+
+    <dependency>
+      <groupId>org.eclipse.angus</groupId>
+      <artifactId>angus-mail</artifactId>
+      <version>${angus-mail.version}</version>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.junit.jupiter</groupId>
+      <artifactId>junit-jupiter</artifactId>
+      <scope>test</scope>
+    </dependency>
+  </dependencies>
+
+  <build>
+    <plugins>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-compiler-plugin</artifactId>
+        <configuration>
+          <testExcludes>
+            <testExclude>${spring.test.exclude}</testExclude>
+          </testExcludes>
+        </configuration>
+      </plugin>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-surefire-plugin</artifactId>
+        <configuration>
+          <systemPropertyVariables>
+            <bridge.version>${project.version}</bridge.version>
+          </systemPropertyVariables>
+        </configuration>
+        <executions>
+          <!-- The tests run twice: with the bridge as a named module, then on the class path. -->
+          <execution>
+            <id>default-test</id>
+            <configuration>
+              <systemPropertyVariables>
+                <bridge.namedModule>true</bridge.namedModule>
+              </systemPropertyVariables>
+            </configuration>
+          </execution>
+          <execution>
+            <id>class-path-test</id>
+            <goals>
+              <goal>test</goal>
+            </goals>
+            <configuration>
+              <useModulePath>false</useModulePath>
+              <systemPropertyVariables>
+                <bridge.namedModule>false</bridge.namedModule>
+              </systemPropertyVariables>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+    </plugins>
+  </build>
+
+  <profiles>
+    <!-- Spring Framework 6 needs Java 17: its test is compiled and run on JDK 17 or newer only. -->
+    <profile>
+      <id>spring-test</id>
+      <activation>
+        <jdk>[17,)</jdk>
+      </activation>
+      <properties>
+        <spring.test.exclude>**/NoTestIsExcluded.java</spring.test.exclude>
+        <maven.compiler.testRelease>17</maven.compiler.testRelease>
+      </properties>
+      <dependencies>
+        <dependency>
+          <groupId>org.springframework</groupId>
+          <artifactId>spring-context-support</artifactId>
+          <version>${spring.version}</version>
+          <scope>test</scope>
+        </dependency>
+      </dependencies>
+    </profile>
+  </profiles>
+</project>

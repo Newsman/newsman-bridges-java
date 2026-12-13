@@ -1,0 +1,74 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+    tags-ignore: ['**']
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+# The bridges take the SDK from the local Maven repository, so the SDK is checked out beside
+# this repository and installed first.
+jobs:
+  test:
+    name: ${{ matrix.bridge }} on Java ${{ matrix.java }}${{ matrix.line && format(' ({0})', matrix.line) || '' }}
+    # The SDK is read from its public repository.
+    if: github.repository == 'Newsman/newsman-bridges-java'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { bridge: jakarta-mail, java: '11' }
+          - { bridge: jakarta-mail, java: '17' }
+          - { bridge: jakarta-mail, java: '21' }
+          - { bridge: jakarta-mail, java: '25', strict: true }
+          - { bridge: spring-boot, java: '17' }
+          - { bridge: spring-boot, java: '21' }
+          - { bridge: spring-boot, java: '25', strict: true }
+          - { bridge: spring-boot, java: '17', line: 'Spring Boot 4', options: '-Dspring-boot.version=4.2.0' }
+          - { bridge: spring-boot, java: '25', line: 'Spring Boot 4', options: '-Dspring-boot.version=4.2.0', strict: true }
+          - { bridge: micronaut, java: '17' }
+          - { bridge: micronaut, java: '21' }
+          - { bridge: micronaut, java: '25', strict: true }
+          - { bridge: micronaut, java: '25', line: 'Micronaut 5', options: '-Dmicronaut.platform.version=5.2.10', strict: true }
+          - { bridge: quarkus, java: '17' }
+          - { bridge: quarkus, java: '21' }
+          - { bridge: quarkus, java: '25', strict: true }
+          - { bridge: quarkus, java: '21', line: 'Quarkus 4', options: '-Dquarkus.version=4.0.2' }
+          - { bridge: quarkus, java: '25', line: 'Quarkus 4', options: '-Dquarkus.version=4.0.2', strict: true }
+    services:
+      redis:
+        image: redis:7
+        ports: ['6379:6379']
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: newsman-bridges-java
+      - uses: actions/checkout@v7
+        with:
+          repository: Newsman/newsman-sdk-java
+          path: newsman-sdk-java
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: ${{ matrix.java }}
+          cache: maven
+          cache-dependency-path: newsman-bridges-java/**/pom.xml
+      - name: Install the SDK
+        working-directory: newsman-sdk-java
+        run: ./mvnw -B -q install -DskipTests
+      - name: Install the parent
+        working-directory: newsman-bridges-java
+        run: ./mvnw -B -q -N install
+      # The strict profile makes compiler and Javadoc warnings errors.
+      - name: Build and test
+        working-directory: newsman-bridges-java
+        run: >
+          ./mvnw -B -q -f newsman-bridge-${{ matrix.bridge }}/pom.xml
+          ${{ matrix.strict && '-Pstrict' || '' }} ${{ matrix.options }}
+          -Dnewsman.test.redis=127.0.0.1:6379 verify

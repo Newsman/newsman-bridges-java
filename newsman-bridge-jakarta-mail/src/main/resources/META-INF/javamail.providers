@@ -1,0 +1,2 @@
+# The NewsMAN transport for Jakarta Mail: sends through the NewsMAN transactional API.
+protocol=newsman; type=transport; class=app.newsman.bridge.jakartamail.NewsmanTransport; vendor=NewsMAN; version=1.0.0;

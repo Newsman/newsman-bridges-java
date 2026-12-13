@@ -1,0 +1,41 @@
+name: Release
+
+# Publishes the version of a GitHub Release to Maven Central (through the Central Portal):
+# every bridge, with the same version. The NewsMAN SDK of that build must be on Maven Central
+# already. Needs the repository secrets CENTRAL_USERNAME and CENTRAL_PASSWORD (a Portal user
+# token), GPG_PRIVATE_KEY (ASCII-armoured) and GPG_PASSPHRASE.
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    name: Publish to Maven Central
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+          server-id: central
+          server-username: CENTRAL_USERNAME
+          server-password: CENTRAL_PASSWORD
+          gpg-private-key: ${{ secrets.GPG_PRIVATE_KEY }}
+          gpg-passphrase: GPG_PASSPHRASE
+      - name: The tag is the version of the build file
+        run: |
+          version="$(./mvnw -q -B -N help:evaluate -Dexpression=project.version -DforceStdout)"
+          test "${GITHUB_REF_NAME#v}" = "$version"
+      - name: Checks
+        run: ./mvnw -B -q -Pstrict verify
+      - name: Publish
+        run: ./mvnw -B -q -Prelease -DskipTests deploy
+        env:
+          CENTRAL_USERNAME: ${{ secrets.CENTRAL_USERNAME }}
+          CENTRAL_PASSWORD: ${{ secrets.CENTRAL_PASSWORD }}
+          GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
