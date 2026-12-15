@@ -24,9 +24,6 @@ Gradle:
 implementation 'app.newsman:newsman-bridge-jakarta-mail:1.0.0'
 ```
 
-Until version 1.0.0 is on Maven Central, build it from the source: see
-[Until the artifacts are on Maven Central](../README.md#until-the-artifacts-are-on-maven-central).
-
 The NewsMAN SDK comes with it. Jakarta Mail does not: the application keeps its own Jakarta
 Mail API and implementation (for example `org.eclipse.angus:angus-mail`).
 

@@ -30,9 +30,6 @@ Gradle:
 implementation 'app.newsman:newsman-bridge-spring-boot:1.0.0'
 ```
 
-Until version 1.0.0 is on Maven Central, build it from the source: see
-[Until the artifacts are on Maven Central](../README.md#until-the-artifacts-are-on-maven-central).
-
 The bridge brings the NewsMAN SDK and nothing of Spring: it uses the Spring Boot of your
 application. Each feature needs what your application most likely already has:
 

@@ -11,23 +11,10 @@ module per bridge.
 | [`newsman-bridge-quarkus`](newsman-bridge-quarkus) | Quarkus 3.40 and 4: settings, client and service beans, mailer for Quarkus `Mail` objects, webhook route with CDI events, tracking script, readiness check |
 | [`newsman-bridge-micronaut`](newsman-bridge-micronaut) | Micronaut 4.10 and 5: settings, client and service beans, sender for Micronaut Email, webhook controller with application events, tracking script, health indicator |
 
-Every artifact has the group id `app.newsman`. The README of each module has the dependency
+Every artifact has the group id `app.newsman` and is on
+[Maven Central](https://central.sonatype.com/search?q=g%3Aapp.newsman). The README of each module has the dependency
 lines, the settings and the supported versions. The Jakarta Mail
 bridge runs on Java 11 or newer; the others need Java 17 or newer, as their frameworks do.
-
-## Until the artifacts are on Maven Central
-
-Build the SDK and the bridges from the source, with Java 17 or newer. This puts the jars into
-your local Maven repository (`~/.m2`), where Maven finds them, and Gradle too with
-`mavenLocal()` in its `repositories`:
-
-```sh
-git clone https://github.com/Newsman/newsman-sdk-java
-(cd newsman-sdk-java && git checkout 1.0.0 && ./mvnw install -DskipTests)
-
-git clone https://github.com/Newsman/newsman-bridges-java
-(cd newsman-bridges-java && git checkout 1.0.0 && ./mvnw install -DskipTests)
-```
 
 ## Without a bridge
 

@@ -32,9 +32,6 @@ Gradle:
 implementation 'app.newsman:newsman-bridge-quarkus:1.0.0'
 ```
 
-Until version 1.0.0 is on Maven Central, build it from the source: see
-[Until the artifacts are on Maven Central](../README.md#until-the-artifacts-are-on-maven-central).
-
 The extension brings the NewsMAN SDK and the CDI container of Quarkus (`quarkus-arc`), in the
 version of your application's Quarkus BOM. Each feature needs what your application most likely
 already has:

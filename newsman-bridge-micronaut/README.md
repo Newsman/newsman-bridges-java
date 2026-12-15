@@ -29,9 +29,6 @@ Gradle:
 implementation 'app.newsman:newsman-bridge-micronaut:1.0.0'
 ```
 
-Until version 1.0.0 is on Maven Central, build it from the source: see
-[Until the artifacts are on Maven Central](../README.md#until-the-artifacts-are-on-maven-central).
-
 The bridge brings the NewsMAN SDK and nothing of Micronaut: it uses the Micronaut of your
 application. Its beans are ready in the jar, so it needs no annotation processor of its own.
 Each feature needs what your application most likely already has:
